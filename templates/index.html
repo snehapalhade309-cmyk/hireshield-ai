@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireShield AI — Intelligent Job &amp; Internship Fraud Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Faint Ambient Gradient Orbs & Constellation Network Background -->
+  <div class="bg-canvas-wrap" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <canvas id="networkBg"></canvas>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav sticky-top">
+    <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-shield" title="HireShield AI">
+          <svg viewBox="0 0 40 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="shieldGrad" x1="4" y1="2" x2="36" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#6c63ff" />
+                <stop offset="100%" stop-color="#4857d8" />
+              </linearGradient>
+            </defs>
+            <path d="M20 2L5 8.5V20.5C5 30.8 11.4 39.2 20 42C28.6 39.2 35 30.8 35 20.5V8.5L20 2Z" fill="url(#shieldGrad)" />
+            <path d="M14 21.5L18.2 25.7L26.5 17.2" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <h1 class="brand-title mb-0">HireShield <span class="brand-accent">AI</span></h1>
+            <span class="team-pill">Team DUOCODERS</span>
+          </div>
+          <p class="brand-tagline mb-0">Don't just apply. Verify with AI.</p>
+        </div>
+      </div>
+
+      <nav class="nav-pills-wrap" role="tablist">
+        <button class="nav-tab-btn active" data-tab="analyzer" type="button">
+          <i class="bi bi-shield-check"></i> Live Analyzer
+        </button>
+        <button class="nav-tab-btn" data-tab="metrics" type="button">
+          <i class="bi bi-cpu"></i> ML Pipeline &amp; Metrics
+        </button>
+        <button class="nav-tab-btn" data-tab="history" type="button">
+          <i class="bi bi-clock-history"></i> History
+          <span class="history-count-badge" id="historyBadge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-xxl py-4 position-relative">
+    <!-- ==================== TAB 1: LIVE ANALYZER ==================== -->
+    <section id="tab-analyzer" class="tab-panel active">
+      <!-- 7-Stage Analysis Flow Banner (from Slide 4) -->
+      <div class="glass-card pipeline-card mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div>
+            <span class="eyebrow-label">EXPLAINABLE ANALYSIS FLOW</span>
+            <h2 class="section-heading mb-0">7-Stage Fraud Verification Pipeline</h2>
+          </div>
+          <span class="status-chip" id="pipelineStatusChip">
+            <span class="pulse-dot"></span> Ready for Verification
+          </span>
+        </div>
+        <div class="pipeline-steps" id="pipelineSteps">
+          <div class="p-step" data-stage="1"><span class="p-num">1</span><span class="p-name">User Input</span></div>
+          <div class="p-arrow"><i class="bi bi-chevron-right"></i></div>
+          <div class="p-step" data-stage="2"><span class="p-num">2</span><span class="p-name">Preprocess</span></div>
+          <div class="p-arrow"><i class="bi bi-chevron-right"></i></div>
+          <div class="p-step" data-stage="3"><span class="p-num">3</span><span class="p-name">TF-IDF &amp; Signals</span></div>
+          <div class="p-arrow"><i class="bi bi-chevron-right"></i></div>
+          <div class="p-step" data-stage="4"><span class="p-num">4</span><span class="p-name">ML Model</span></div>
+          <div class="p-arrow"><i class="bi bi-chevron-right"></i></div>
+          <div class="p-step" data-stage="5"><span class="p-num">5</span><span class="p-name">Risk Score</span></div>
+          <div class="p-arrow"><i class="bi bi-chevron-right"></i></div>
+          <div class="p-step" data-stage="6"><span class="p-num">6</span><span class="p-name">Explanation</span></div>
+          <div class="p-arrow"><i class="bi bi-chevron-right"></i></div>
+          <div class="p-step" data-stage="7"><span class="p-num">7</span><span class="p-name">Final Report</span></div>
+        </div>
+      </div>
+
+      <!-- One-Click Hackathon Demo Presets -->
+      <div class="presets-bar mb-4">
+        <span class="presets-label"><i class="bi bi-lightning-charge-fill text-primary"></i> Quick Demo Scenarios:</span>
+        <div id="presetButtons" class="d-flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="row g-4 align-items-start">
+        <!-- Left Column: Input Form -->
+        <div class="col-lg-5">
+          <div class="glass-card p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div>
+                <span class="eyebrow-label">SUBMIT OPPORTUNITY</span>
+                <h3 class="card-title-lg mb-0">Job &amp; Recruiter Details</h3>
+              </div>
+              <button type="button" class="btn btn-sm btn-light-soft" id="clearFormBtn" title="Clear all inputs">
+                <i class="bi bi-eraser"></i> Clear
+              </button>
+            </div>
+
+            <form id="analyzeForm" novalidate>
+              <div class="mb-3">
+                <label for="jobTitle" class="form-label">Job / Internship Title</label>
+                <input type="text" class="form-control soft-input" id="jobTitle" placeholder="e.g., Software Engineering Intern" />
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="companyName" class="form-label">Company Name</label>
+                  <input type="text" class="form-control soft-input" id="companyName" placeholder="e.g., Google / Razorpay" />
+                </div>
+                <div class="col-sm-6">
+                  <label for="salaryOffered" class="form-label">Offered Salary / Stipend</label>
+                  <input type="text" class="form-control soft-input" id="salaryOffered" placeholder="e.g., 45,000 INR/month" />
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="recruiterEmail" class="form-label">Recruiter Email</label>
+                  <input type="email" class="form-control soft-input" id="recruiterEmail" placeholder="e.g., hr@company.com" />
+                </div>
+                <div class="col-sm-6">
+                  <label for="companyWebsite" class="form-label">Company Career URL</label>
+                  <input type="text" class="form-control soft-input" id="companyWebsite" placeholder="e.g., https://company.com/jobs" />
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="jobDescription" class="form-label d-flex justify-content-between">
+                  <span>Job Description &amp; Instructions <span class="text-danger">*</span></span>
+                  <span class="char-counter" id="charCounter">0 chars</span>
+                </label>
+                <textarea class="form-control soft-input" id="jobDescription" rows="7" placeholder="Paste the full job/internship description, interview steps, payment/fee instructions, or WhatsApp/Telegram messages here..."></textarea>
+              </div>
+
+              <div class="alert alert-danger py-2 px-3 small d-none" id="formErrorBox"></div>
+
+              <button type="submit" class="btn btn-primary-gradient w-100 py-2.5 fw-semibold" id="analyzeBtn">
+                <i class="bi bi-search-heart me-1"></i> Analyse Job Opportunity
+              </button>
+            </form>
+
+            <div class="safety-footnote mt-3">
+              <i class="bi bi-info-circle text-primary"></i>
+              <span>Risk scores are an explainable AI decision-support signal, not legal proof of fraud.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Explainable Risk Report -->
+        <div class="col-lg-7">
+          <!-- Placeholder State (before first analysis) -->
+          <div class="glass-card p-5 text-center" id="emptyReportState">
+            <div class="empty-shield-icon mx-auto mb-3">
+              <i class="bi bi-shield-lock"></i>
+            </div>
+            <h3 class="card-title-lg">Submit a Job Post to Verify</h3>
+            <p class="text-muted mx-auto" style="max-width: 440px;">
+              Paste any job or internship description on the left, or click a <strong>Quick Demo Scenario</strong> above to inspect HireShield AI's explainable risk score, keyword highlights, and recruiter audit.
+            </p>
+          </div>
+
+          <!-- Active Report State -->
+          <div id="reportContainer" class="d-none">
+            <!-- Top Risk Score + Signal Breakdown Row -->
+            <div class="row g-4 mb-4">
+              <div class="col-md-5">
+                <div class="glass-card p-4 h-100 text-center d-flex flex-column justify-content-between" id="scoreCard">
+                  <div>
+                    <span class="eyebrow-label">RISK ASSESSMENT</span>
+                    <div class="gauge-wrap mx-auto my-2">
+                      <svg viewBox="0 0 180 180" class="risk-gauge-svg">
+                        <circle cx="90" cy="90" r="74" class="gauge-track" />
+                        <circle cx="90" cy="90" r="74" class="gauge-fill" id="gaugeFillCircle" stroke-dasharray="465" stroke-dashoffset="465" />
+                      </svg>
+                      <div class="gauge-center">
+                        <div class="gauge-score" id="riskScoreValue">0</div>
+                        <div class="gauge-max">/ 100</div>
+                      </div>
+                    </div>
+                    <div class="risk-badge mx-auto mb-2" id="riskCategoryBadge">LOW RISK</div>
+                  </div>
+                  <div class="model-probs-box mt-2">
+                    <div class="prob-row">
+                      <span>Logistic Regression</span>
+                      <strong id="lrProbVal">0%</strong>
+                    </div>
+                    <div class="prob-row">
+                      <span>Random Forest</span>
+                      <strong id="rfProbVal">0%</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-7">
+                <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                  <div>
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                      <span class="eyebrow-label mb-0">SIGNAL BREAKDOWN</span>
+                      <span class="small text-muted" id="reportMetaLabel">Analyzed just now</span>
+                    </div>
+                    <div class="chart-box" style="height: 195px;">
+                      <canvas id="breakdownChart"></canvas>
+                    </div>
+                  </div>
+                  <div class="mt-2 pt-2 border-top border-light-subtle">
+                    <span class="small fw-semibold text-navy d-block mb-1">Top Contributing NLP Signals (TF-IDF):</span>
+                    <div id="nlpEvidenceChips" class="d-flex flex-wrap gap-1"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AI Explanation & Safety Recommendations -->
+            <div class="glass-card p-4 mb-4">
+              <div class="d-flex align-items-start gap-3">
+                <div class="ai-explain-icon" id="explainIconWrap">
+                  <i class="bi bi-stars"></i>
+                </div>
+                <div class="flex-grow-1">
+                  <span class="eyebrow-label">EXPLAINABLE AI VERDICT</span>
+                  <p class="explain-quote mb-3" id="aiExplanationText"></p>
+                  <div class="recommendations-box">
+                    <div class="small fw-bold text-navy mb-2"><i class="bi bi-check2-circle text-primary me-1"></i> Recommended Actions for Students:</div>
+                    <ul class="mb-0 ps-3 small" id="recommendationList"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Warning Signals Detected -->
+            <div class="glass-card p-4 mb-4">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                  <span class="eyebrow-label">DIAGNOSTIC EVIDENCE</span>
+                  <h4 class="card-title-lg mb-0">Detected Warning Signals</h4>
+                </div>
+                <span class="badge rounded-pill text-bg-light border" id="signalCountBadge">0 signals</span>
+              </div>
+              <div id="warningSignalsList" class="d-flex flex-column gap-2"></div>
+            </div>
+
+            <!-- Highlighted Job Description -->
+            <div class="glass-card p-4">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div>
+                  <span class="eyebrow-label">INLINE KEYWORD INSPECTION</span>
+                  <h4 class="card-title-lg mb-0">Highlighted Job Description</h4>
+                </div>
+                <span class="small text-muted"><span class="highlight-legend-dot"></span> Suspicious phrases highlighted</span>
+              </div>
+              <div class="highlighted-text-box" id="highlightedDescription"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ML PIPELINE & METRICS ==================== -->
+    <section id="tab-metrics" class="tab-panel d-none">
+      <div class="row g-4 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="glass-card p-3 metric-kpi">
+            <span class="eyebrow-label">TRAINING DATASET</span>
+            <div class="kpi-val" id="mDatasetTotal">--</div>
+            <div class="small text-muted" id="mDatasetSplit">Balanced Fraud &amp; Legit</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="glass-card p-3 metric-kpi">
+            <span class="eyebrow-label">TF-IDF VOCABULARY</span>
+            <div class="kpi-val" id="mVocabSize">--</div>
+            <div class="small text-muted">Unigrams &amp; Bigrams</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="glass-card p-3 metric-kpi">
+            <span class="eyebrow-label">SELECTED MODEL</span>
+            <div class="kpi-val text-primary" style="font-size: 1.25rem;" id="mSelectedModel">--</div>
+            <div class="small text-muted">Highest F1-Score Candidate</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="glass-card p-3 metric-kpi">
+            <span class="eyebrow-label">BEST F1-SCORE</span>
+            <div class="kpi-val text-success" id="mBestF1">--</div>
+            <div class="small text-muted" id="mTestSizeLabel">Held-out 20% Test Set</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+          <div class="glass-card p-4 h-100">
+            <span class="eyebrow-label">MODEL COMPARISON</span>
+            <h3 class="card-title-lg mb-3">Logistic Regression vs Random Forest Evaluation</h3>
+            <div style="height: 250px;">
+              <canvas id="modelCompareChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="glass-card p-4 h-100">
+            <span class="eyebrow-label">VALIDATION MATRIX</span>
+            <h3 class="card-title-lg mb-3">Confusion Matrix (<span id="cmModelTitle">Selected</span>)</h3>
+            <div class="cm-grid mt-3" id="confusionMatrixGrid"></div>
+            <p class="small text-muted mt-3 mb-0">
+              Evaluated on stratified held-out test records after TF-IDF + 11 engineered recruiter/salary features.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="glass-card p-4 h-100">
+            <span class="eyebrow-label">LEARNED FRAUD SIGNALS</span>
+            <h4 class="card-title-lg mb-3">Top Fraud-Indicative TF-IDF Terms</h4>
+            <div id="topFraudTerms" class="d-flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="glass-card p-4 h-100">
+            <span class="eyebrow-label">LEARNED TRUST SIGNALS</span>
+            <h4 class="card-title-lg mb-3">Top Legitimate-Indicative TF-IDF Terms</h4>
+            <div id="topLegitTerms" class="d-flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ANALYSIS HISTORY ==================== -->
+    <section id="tab-history" class="tab-panel d-none">
+      <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+          <div class="glass-card p-3 metric-kpi">
+            <span class="eyebrow-label">TOTAL SCANNED</span>
+            <div class="kpi-val" id="hTotal">0</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="glass-card p-3 metric-kpi">
+            <span class="eyebrow-label">HIGH RISK FLAGGED</span>
+            <div class="kpi-val text-danger" id="hHigh">0</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="glass-card p-3 metric-kpi">
+            <span class="eyebrow-label">MEDIUM CAUTION</span>
+            <div class="kpi-val text-warning" id="hMedium">0</div>
+          </div>
+        </div>
+        <div class="col-md-3 col-6">
+          <div class="glass-card p-3 metric-kpi">
+            <span class="eyebrow-label">LOW RISK / SAFE</span>
+            <div class="kpi-val text-success" id="hLow">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div>
+            <span class="eyebrow-label">SQLITE RECORD STORE</span>
+            <h3 class="card-title-lg mb-0">Recent Job Posting Analyses</h3>
+          </div>
+          <button class="btn btn-sm btn-light-soft" id="refreshHistoryBtn" type="button">
+            <i class="bi bi-arrow-clockwise"></i> Refresh
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle history-table mb-0">
+            <thead>
+              <tr>
+                <th>Job Title &amp; Company</th>
+                <th>Recruiter Email</th>
+                <th>Salary</th>
+                <th>Risk Score</th>
+                <th>Category</th>
+                <th>Analyzed At</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container-xxl py-3 text-center small text-muted position-relative">
+    <strong>HireShield AI</strong> &bull; Built by <strong>Team DUOCODERS</strong> (Sneha Palhade &amp; Parth Palhade) &bull;
+    Python, Flask, NLP (TF-IDF), NumPy ML &amp; SQLite
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
